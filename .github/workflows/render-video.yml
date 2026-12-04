@@ -42,7 +42,7 @@ jobs:
 
       - name: Render video with Remotion
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png
+          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png --no-sandbox
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
 
