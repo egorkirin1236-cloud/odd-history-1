@@ -13,7 +13,7 @@ jobs:
   render:
     name: Render MP4
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -33,21 +33,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 xvfb
 
-      - name: Start virtual display
+      - name: Create swap file (prevent OOM)
         run: |
-          Xvfb :99 -screen 0 1920x1080x24 &
-          export DISPLAY=:99
-          sleep 2
+          sudo fallocate -l 2G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
 
-      - name: Render video with Remotion
-        run: npm run build
+      - name: Verify Remotion CLI
+        run: npx remotion --version
+
+      - name: Render video with Remotion (using xvfb-run)
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png
         env:
-          DISPLAY: ':99'
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
       - name: Verify output
         run: |
           ls -la out/
           file out/ep01.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of csv=p=0 out/ep01.mp4
 
       - name: Upload MP4 as artifact
         uses: actions/upload-artifact@v4
