@@ -1,0 +1,29 @@
+{
+  "name": "remotion-odd-history",
+  "version": "1.0.0",
+  "description": "Odd History Episode 1 - Why the Fork Took 400 Years",
+  "scripts": {
+    "start": "remotion studio",
+    "build": "remotion render src/index.ts EP01_Fork out/ep01.mp4",
+    "build:preview": "remotion render src/index.ts EP01_Fork out/ep01-preview.mp4 --props='{\"preview\":true}'",
+    "still": "remotion still src/index.ts EP01_Fork out/frame.png --frame=30",
+    "lint": "eslint src --ext .ts,.tsx"
+  },
+  "dependencies": {
+    "remotion": "4.0.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "zod": "3.22.4"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.0",
+    "@remotion/eslint-config": "4.0.0",
+    "@remotion/tailwind": "4.0.0",
+    "typescript": "5.3.3",
+    "eslint": "8.56.0",
+    "prettier": "3.2.5"
+  },
+  "remotion": {
+    "entryPoint": "src/index.ts"
+  }
+}
