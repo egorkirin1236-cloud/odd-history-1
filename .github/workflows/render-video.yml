@@ -1,4 +1,4 @@
-name: Render Odd History Episode
+name: Debug Workflow
 
 on:
   push:
@@ -7,77 +7,23 @@ on:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
-  render:
-    name: Render MP4
+  debug:
+    name: Debug Environment
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install system dependencies for Remotion
+      - name: Check compositions
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 xvfb ffmpeg
-
-      - name: Create swap file (prevent OOM)
-        run: |
-          sudo fallocate -l 2G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
-
-      - name: Debug - List source files
-        run: |
-          echo "=== Project structure ==="
-          find src -type f -name "*.ts*" | head -30
-          echo "=== Package.json ==="
-          cat package.json
-          echo "=== Remotion config ==="
-          cat package.json | grep -A5 -B5 remotion
-
-      - name: Debug - Check compositions
-        run: |
-          xvfb-run -a npx remotion compositions src/index.ts
-
-      - name: Render video with Remotion (verbose)
-        run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png --verbose
-        env:
-          NODE_OPTIONS: "--max-old-space-size=4096"
-
-      - name: Verify output
-        run: |
-          ls -la out/
-          file out/ep01.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of csv=p=0 out/ep01.mp4
-
-      - name: Upload MP4 as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: odd-history-ep01
-          path: out/ep01.mp4
-          retention-days: 30
-          compression-level: 0
-
-      - name: Create release (on version tags)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v1
-        with:
-          files: out/ep01.mp4
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npx remotion compositions src/index.ts
