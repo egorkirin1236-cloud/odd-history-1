@@ -13,7 +13,7 @@ jobs:
   render:
     name: Render MP4
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -31,7 +31,7 @@ jobs:
       - name: Install system dependencies for Remotion
         run: |
           sudo apt-get update
-          sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 xvfb
+          sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 xvfb ffmpeg
 
       - name: Create swap file (prevent OOM)
         run: |
@@ -40,12 +40,22 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
 
-      - name: Verify Remotion CLI
-        run: npx remotion --version
-
-      - name: Render video with Remotion (using xvfb-run)
+      - name: Debug - List source files
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png
+          echo "=== Project structure ==="
+          find src -type f -name "*.ts*" | head -30
+          echo "=== Package.json ==="
+          cat package.json
+          echo "=== Remotion config ==="
+          cat package.json | grep -A5 -B5 remotion
+
+      - name: Debug - Check compositions
+        run: |
+          xvfb-run -a npx remotion compositions src/index.ts
+
+      - name: Render video with Remotion (verbose)
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" npx remotion render src/index.ts EP01_Fork out/ep01.mp4 --concurrency=2 --image-format=png --verbose
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
 
